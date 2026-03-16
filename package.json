@@ -1,0 +1,15 @@
+{
+    "name": "migrate-repo-to-github",
+    "version": "1.0.0",
+    "workspaces": [
+        "app"
+    ],
+    "scripts": {
+        "dev:app": "npm run dev --prefix app",
+        "dev:server": "cd server && go run main.go",
+        "dev": "concurrently \"npm run dev:app\" \"npm run dev:server\""
+    },
+    "devDependencies": {
+        "concurrently": "^9.2.1"
+    }
+}

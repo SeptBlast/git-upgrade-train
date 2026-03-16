@@ -1,0 +1,29 @@
+# Common
+.DS_Store
+*.log
+.env
+.idea/
+.vscode/
+
+# Frontend (Next.js)
+app/node_modules
+app/.next
+app/out
+app/build
+app/.env.local
+app/.env.development.local
+app/.env.test.local
+app/.env.production.local
+node_modules/**
+
+# Backend (Go)
+/server/main
+/server/vendor
+/server/*.exe
+/server/*.test
+/server/tmp/
+/server/.env
+/server/bin/
+
+**/*.db
+**/*.sqlite
