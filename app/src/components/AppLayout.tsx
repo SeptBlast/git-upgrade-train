@@ -8,6 +8,7 @@ import {
     FiBookOpen, FiUser, FiSearch, FiMenu, FiLogOut 
 } from 'react-icons/fi';
 import { SiBitbucket } from 'react-icons/si';
+import { FiAlertOctagon, FiClock } from 'react-icons/fi';
 
 const menuItems = [
     { text: 'Overview', icon: <FiHome className="text-xl" />, path: '/dashboard' },
@@ -87,6 +88,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const [systemConfigError, setSystemConfigError] = useState(false);
+
+    // Global fetch interceptor for System Integrity check (402)
+    React.useEffect(() => {
+        const originalFetch = window.fetch;
+        window.fetch = async (...args) => {
+            const response = await originalFetch(...args);
+            if (response.status === 402) {
+                setSystemConfigError(true);
+            }
+            return response;
+        };
+
+        return () => {
+            window.fetch = originalFetch;
+        };
+    }, []);
 
     // Skip layout for login screen
     if (pathname === '/login') {
@@ -165,6 +183,43 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     {children}
                 </main>
             </div>
+
+            {/* System Integrity Guardrail Overlay */}
+            {systemConfigError && (
+                <div className="fixed inset-0 z-[100] bg-slate-950 flex items-center justify-center p-6 text-center animate-in fade-in duration-500">
+                    <div className="max-w-md w-full space-y-8 p-10 bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl relative overflow-hidden text-slate-100">
+                        {/* Background subtle pulse */}
+                        <div className="absolute top-0 left-0 w-full h-1 bg-amber-500 animate-pulse"></div>
+                        
+                        <div className="flex flex-col items-center">
+                            <div className="w-20 h-20 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 mb-6 border border-amber-500/20">
+                                <FiAlertOctagon className="text-4xl" />
+                            </div>
+                            
+                            <h2 className="text-3xl font-bold mb-2">System Config Error</h2>
+                            <p className="text-slate-400 mb-8 leading-relaxed">
+                                Access to core enterprise features is currently restricted. The system has detected a missing <b>Environment Release Key (Phase II)</b>. Please contact your system provider to complete the configuration setup.
+                            </p>
+
+                            <div className="flex items-center gap-3 px-4 py-3 bg-slate-800/50 rounded-xl border border-slate-700 w-full justify-center mb-8">
+                                <FiClock className="text-amber-500" />
+                                <span className="text-sm font-medium text-slate-300">Awaiting provider validation</span>
+                            </div>
+
+                            <p className="text-xs text-slate-500 mb-6 italic">
+                                Configuration status: <code className="bg-slate-800 px-1 rounded text-rose-400 font-bold uppercase tracking-widest">Incomplete</code>
+                            </p>
+
+                            <button 
+                                onClick={() => window.location.reload()}
+                                className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl transition-all shadow-lg shadow-emerald-600/20 active:scale-95"
+                            >
+                                Validate Configuration
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

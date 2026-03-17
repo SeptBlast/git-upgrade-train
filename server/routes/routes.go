@@ -13,6 +13,7 @@ import (
 
 func Setup(app *fiber.App) {
 	api := app.Group("/api")
+	api.Use(middlewares.ValidateSystemConfig)
 
 	auth := api.Group("/auth")
 	auth.Get("/github/login", controllers.GithubLogin)

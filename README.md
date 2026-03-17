@@ -59,4 +59,4 @@ The application follows a decoupled client-server architecture:
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [BSD 3-Clause License](LICENSE).
